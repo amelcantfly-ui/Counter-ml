@@ -4,6 +4,12 @@
 #counter{display:inline-flex;align-items:center;gap:12px;padding:10px 20px;border:2px solid #ffd45c;border-radius:18px;background:#172554;color:#ffd45c;font-size:48px;font-weight:bold}
 #logo{width:96px;height:96px;object-fit:contain}#controls{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 button,select,input{font-size:18px;padding:10px;border-radius:8px}button{cursor:pointer}body.overlay{background:transparent;padding:0}.overlay #controls{display:none}
+#counter.napas{animation:napas 3s ease-in-out infinite}
+#counter.guncang{animation:guncang 4s ease-in-out infinite}
+#counter.keduanya{animation:napas 3s ease-in-out infinite,guncang 4s ease-in-out infinite}
+body.overlay #counter{margin:12px}
+@keyframes napas{0%,100%{scale:1}50%{scale:1.05}}
+@keyframes guncang{0%,80%,100%{rotate:0deg;translate:0}83%{rotate:-3deg;translate:-4px}87%{rotate:3deg;translate:4px}91%{rotate:-2deg;translate:-3px}95%{rotate:2deg;translate:2px}}
 </style><div id="counter"><img id="logo"><div><div id="rankname" style="font-size:26px;color:inherit"></div><span>★ <span id="count">0</span></span></div></div>
 <div id="controls"><button onclick="change(-1)">−</button><button onclick="change(1)">+</button>
 <label>Rank <select id="rank" onchange="save('rank',+this.value)"></select></label>
@@ -12,6 +18,7 @@ button,select,input{font-size:18px;padding:10px;border-radius:8px}button{cursor:
 <label>Tema <select id="theme" onchange="save('theme',this.value)"><option value="gold">Emas</option><option value="neon">Neon</option><option value="plain">Minimal</option></select></label>
 <label>Warna <input type="color" id="color" onchange="save('color',this.value)"></label>
 <button onclick="location.hash='overlay-'+topic;mode()">Mode overlay</button><button onclick="location.hash='';mode()">Kontrol</button>
+<label>Animasi <select id="anim" onchange="save('anim',this.value)"><option value="">Tidak ada</option><option value="napas">Bernapas</option><option value="guncang">Berguncang</option><option value="keduanya">Keduanya</option></select></label>
 <div style="flex-basis:100%"><label for="link">Link untuk streaming (Browser Source)</label><br>
 <input id="link" readonly style="width:min(100%,560px)"> <button id="copy" onclick="copyLink()">Salin link</button><div id="status"></div></div></div>
 <script>
@@ -37,7 +44,7 @@ function change(d){save('n',Math.max(0,(state().n||0)+d))}
 function render(){let s=state(),r=s.rank||0,[bg,fg]=themes[s.theme]||themes.gold;
 $('division').value=s.division||'I';$('division').disabled=r>=6;$('rankname').textContent=names[r]+(r<6?' '+$('division').value:'');$('logo').src=imgs[r];$('logo').alt=names[r];$('count').textContent=s.n||0;
 $('counter').style.background=bg;$('counter').style.color=s.color||fg;$('counter').style.borderColor=s.color||fg;$('counter').style.fontFamily=s.font||'Arial';
-$('rank').value=r;$('font').value=s.font||'Arial';$('theme').value=s.theme||'gold';$('color').value=s.color||fg;}
+$('counter').className=s.anim||'';$('anim').value=s.anim||'';$('rank').value=r;$('font').value=s.font||'Arial';$('theme').value=s.theme||'gold';$('color').value=s.color||fg;}
 function mode(){document.body.classList.toggle('overlay',location.hash.startsWith('#overlay'))}
 $('link').value=location.href.split('#')[0]+'#overlay-'+topic;
 function copyLink(){const i=$('link');i.select();const ok=()=>{$('copy').textContent='Tersalin ✓';setTimeout(()=>$('copy').textContent='Salin link',1500)};
