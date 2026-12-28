@@ -29,8 +29,9 @@ if(!topic){try{topic=localStorage.getItem('mlTopic')}catch{}}
 if(!topic){topic='mlrank'+Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('');}
 if(!isOverlay)store('mlTopic',topic);
 function status(t){const e=$('status');if(e)e.textContent=t}
-function send(){clearTimeout(timer);timer=setTimeout(()=>fetch('https://ntfy.sh/'+topic,{method:'POST',body:JSON.stringify(state())}).then(r=>status(r.ok?'Terkirim ke overlay ✓':'Gagal kirim ('+r.status+')'),()=>status('Gagal kirim, cek internet')),600)}
-function receive(m){try{const d=JSON.parse(m);if(d.event!=='message')return;mem=JSON.parse(d.message);store('mlStars',d.message);render()}catch{}}
+const api=()=>'/api/state?k='+topic;
+function send(){clearTimeout(timer);timer=setTimeout(()=>fetch(api(),{method:'POST',body:JSON.stringify(state())}).then(r=>status(r.ok?'Terkirim ke overlay ✓':'Gagal kirim (kode '+r.status+')'),e=>status('Gagal kirim: '+e.message)),400)}
+function pull(){fetch(api(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(!t||t==='{}')return;mem=JSON.parse(t);store('mlStars',t);render()}).catch(()=>{}).finally(()=>setTimeout(pull,3000))}
 function save(k,v){let s=state();if(k==='theme')delete s.color;s[k]=v;store('mlStars',JSON.stringify(s));render();send()}
 function change(d){save('n',Math.max(0,(state().n||0)+d))}
 function render(){let s=state(),r=s.rank||0,[bg,fg]=themes[s.theme]||themes.gold;
@@ -42,8 +43,7 @@ $('link').value=location.href.split('#')[0]+'#overlay-'+topic;
 function copyLink(){const i=$('link');i.select();const ok=()=>{$('copy').textContent='Tersalin ✓';setTimeout(()=>$('copy').textContent='Salin link',1500)};
 const manual=()=>{if(document.execCommand('copy'))ok()};
 navigator.clipboard?navigator.clipboard.writeText(i.value).then(ok,manual):manual()}
-window.addEventListener('storage',render);if(isOverlay){fetch('https://ntfy.sh/'+topic+'/json?poll=1&since=latest').then(r=>r.text()).then(t=>t.trim().split('\n').forEach(receive)).catch(()=>{});
-new EventSource('https://ntfy.sh/'+topic+'/sse').onmessage=e=>receive(e.data)}
+window.addEventListener('storage',render);if(isOverlay)pull();
 else if(location.protocol.startsWith('http'))send();
 else status('File belum online: link ini belum bisa dipakai di HP');window.addEventListener('hashchange',mode);mode();render();
 </script></html>
